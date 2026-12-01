@@ -90,6 +90,21 @@ struct gjMesh *malloc_mesh(int n) {
     return mesh;
 }
 
+struct gjMesh *realloc_mesh(void *ptr, int n) {
+    struct gjMesh *mesh = realloc(ptr, n * sizeof(struct gjMesh));
+    for (int i = 0; i < n; i++) {
+        memset(mesh[i].name, 0, sizeof(mesh[i].name));
+        mesh[i].positions = NULL;
+        mesh[i].normals = NULL;
+        mesh[i].texcoords = NULL;
+        mesh[i].indices = NULL;
+        mesh[i].vertexCount = 0;
+        mesh[i].indexCount = 0;
+        mesh[i].materialIndex = -1;
+    }
+    return mesh;
+}
+
 struct gjMaterial *malloc_material(int n) {
     struct gjMaterial *material = calloc(0, n * sizeof(struct gjMaterial));
     return material;

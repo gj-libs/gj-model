@@ -82,6 +82,7 @@ struct gjModel *malloc_model(int n);
 struct gjScene *malloc_scene(int n);
 struct gjNode *malloc_node(int n);
 struct gjMesh *malloc_mesh(int n);
+struct gjMesh *realloc_mesh(void *ptr, int n);
 struct gjMaterial *malloc_material(int n);
 
 /*

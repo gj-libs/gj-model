@@ -1,6 +1,7 @@
 #include "formats/gltf.h"
 #include "gj_model/gj_model.h"
 #include <stddef.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1095,12 +1096,12 @@ int gltf_to_gjModel(struct gltf *gltf, struct gjModel *model) {
             gjNode->meshCount = mesh->primitiveCount;
             int oldMeshCount = model->meshCount;
             model->meshCount += gjNode->meshCount;
-            if (!model->meshes) {
-                model->meshes = malloc(mesh->primitiveCount * sizeof(struct gjMesh));
-            } else {
-                model->meshes = realloc(&model->meshes,
-                        (model->meshCount + mesh->primitiveCount) * sizeof(struct gjMesh));
-            }
+
+            if (!model->meshes)
+                model->meshes = malloc_mesh(gltf->meshes.count);
+            else
+                model->meshes = realloc_mesh(model->meshes, (model->meshCount + mesh->primitiveCount));
+
             for (size_t k = 0; k < mesh->primitiveCount; k++) {
                 struct primitive *primitive = &mesh->primitives[k];
                 struct gjMesh *gjMesh = &model->meshes[oldMeshCount + k];
@@ -1130,6 +1131,15 @@ int gltf_to_gjModel(struct gltf *gltf, struct gjModel *model) {
                     fseek(fs[bufferView->buffer], bufferView->byteOffset + accessor->byteOffset, SEEK_SET); 
                     fread(gjMesh->texcoords, sizeof(float) * 2, accessor->count, fs[bufferView->buffer]); 
                 }
+
+                    struct accessor *accessor = &gltf->accessors.accessors[primitive->indices]; 
+                    struct bufferView *bufferView = &gltf->bufferViews.bufferViews[accessor->bufferView]; 
+                    gjMesh->indices = malloc(accessor->count * sizeof(int) * 1); 
+                    gjMesh->indexCount = accessor->count;
+                    fseek(fs[bufferView->buffer], bufferView->byteOffset + accessor->byteOffset, SEEK_SET); 
+                    for (int a = 0; a < accessor->count; a++) {
+                        fread(&gjMesh->indices[a], sizeof(uint16_t) * 1, 1, fs[bufferView->buffer]); 
+                    }
             }
         }
     }
