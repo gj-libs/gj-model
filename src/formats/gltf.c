@@ -1132,14 +1132,14 @@ int gltf_to_gjModel(struct gltf *gltf, struct gjModel *model) {
                     fread(gjMesh->texcoords, sizeof(float) * 2, accessor->count, fs[bufferView->buffer]); 
                 }
 
-                    struct accessor *accessor = &gltf->accessors.accessors[primitive->indices]; 
-                    struct bufferView *bufferView = &gltf->bufferViews.bufferViews[accessor->bufferView]; 
-                    gjMesh->indices = malloc(accessor->count * sizeof(int) * 1); 
-                    gjMesh->indexCount = accessor->count;
-                    fseek(fs[bufferView->buffer], bufferView->byteOffset + accessor->byteOffset, SEEK_SET); 
-                    for (int a = 0; a < accessor->count; a++) {
-                        fread(&gjMesh->indices[a], sizeof(uint16_t) * 1, 1, fs[bufferView->buffer]); 
-                    }
+                struct accessor *accessor = &gltf->accessors.accessors[primitive->indices]; 
+                struct bufferView *bufferView = &gltf->bufferViews.bufferViews[accessor->bufferView]; 
+                gjMesh->indices = malloc(accessor->count * sizeof(int) * 1); 
+                gjMesh->indexCount = accessor->count;
+                fseek(fs[bufferView->buffer], bufferView->byteOffset + accessor->byteOffset, SEEK_SET); 
+                for (int a = 0; a < accessor->count; a++) {
+                    fread(&gjMesh->indices[a], sizeof(uint16_t) * 1, 1, fs[bufferView->buffer]); 
+                }
             }
         }
     }
@@ -1191,7 +1191,8 @@ int gltf_open(const char *filename, struct gjModel *model) {
         fclose(fptr);
         return -1;
     }
-    print_gltf(&gltf);
+
+    // print_gltf(&gltf);
     gltf_to_gjModel(&gltf, model);
 
     return 0;
